@@ -11,25 +11,27 @@ interface CameraRigProps {
 }
 
 const CameraRig: React.FC<CameraRigProps> = ({ preset, interactiveParallax }) => {
-  const { camera, pointer } = useThree();
+  const { camera, pointer, size } = useThree();
   const targetPos = useRef(new THREE.Vector3(11.8, 14.5, 12.2));
   const targetLookAt = useRef(new THREE.Vector3(0, 0, 0));
 
   useFrame((_, delta) => {
+    // Pull camera back smoothly on portrait/narrow viewports so the full 3D pitch stays framed
+    const aspect = size.width / Math.max(1, size.height);
+    const zoomFactor = aspect < 1 ? Math.min(1.85, 1.05 / aspect) : aspect < 1.3 ? 1.15 : 1.0;
+
     // Determine base position and camera up vector by preset
     if (preset === 'broadcast') {
-      // Precise isometric angle matching reference graphic
       camera.up.set(0, 1, 0);
-      targetPos.current.set(11.8, 14.5, 12.2);
+      targetPos.current.set(11.8 * zoomFactor, 14.5 * zoomFactor, 12.2 * zoomFactor);
       targetLookAt.current.set(0, 0, 0);
     } else if (preset === 'tactical') {
-      // Exact perpendicular 90-degree un-tilted top-down view
       camera.up.set(0, 0, -1);
-      targetPos.current.set(0, 20.0, 0);
+      targetPos.current.set(0, 20.0 * zoomFactor, 0);
       targetLookAt.current.set(0, 0, 0);
     } else if (preset === 'sideline') {
       camera.up.set(0, 1, 0);
-      targetPos.current.set(3.5, 7.0, 14.5);
+      targetPos.current.set(3.5 * zoomFactor, 7.0 * zoomFactor, 14.5 * zoomFactor);
       targetLookAt.current.set(0, 0, 0);
     }
 

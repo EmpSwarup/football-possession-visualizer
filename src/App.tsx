@@ -23,7 +23,11 @@ export function App() {
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
   const [mode, setMode] = useState<PossessionMode>('cumulative');
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>('broadcast');
-  const [parallax, setParallax] = useState<boolean>(true);
+  const [parallax, setParallax] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : true
+  );
   const [waveIntensity, setWaveIntensity] = useState<number>(1.2);
   const [isCustomModalOpen, setIsCustomModalOpen] = useState<boolean>(false);
   const [activeGoalEvent, setActiveGoalEvent] = useState<MatchEvent | null>(null);
@@ -154,6 +158,26 @@ export function App() {
     [maxMinute, currentMatch, handleGoalEventTrigger]
   );
 
+  // Keyboard playback controls (Space = play/pause, Left/Right = step minute)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || isCustomModalOpen) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        handleTogglePlay();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handleStep(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleStep(1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleTogglePlay, handleStep, isCustomModalOpen]);
+
   const handleLoadStatsBombMatch = useCallback((sbMatch: MatchData) => {
     setMatches((prev) => {
       const exists = prev.some((m) => m.id === sbMatch.id);
@@ -194,7 +218,7 @@ export function App() {
   return (
     <div
       ref={containerRef}
-      className="relative w-screen h-screen bg-[#020308] text-white flex flex-col justify-between overflow-hidden select-none font-sans"
+      className="relative w-screen h-[100dvh] bg-[#020308] text-white flex flex-col justify-between overflow-hidden select-none font-sans"
     >
       {/* Dynamic Glowing Radial Background */}
       <GlowBackdrop
@@ -203,15 +227,23 @@ export function App() {
         homePossessionPct={possessionData.homePct}
       />
 
-      {/* Goal Celebration Broadcast Flash Banner */}
+      {/* Goal Celebration Broadcast Banner */}
       {activeGoalEvent && (
-        <div className="absolute top-24 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-slate-950/90 border-2 border-yellow-400 px-6 py-2.5 rounded-full shadow-[0_0_40px_rgba(250,204,21,0.6)] backdrop-blur-xl animate-bounce pointer-events-none">
-          <span className="text-2xl">⚽</span>
-          <div className="flex flex-col text-center">
-            <span className="text-xs font-mono font-bold tracking-widest text-yellow-400 uppercase">
-              GOAL SCORED ({activeGoalEvent.minute}')
+        <div className="absolute top-20 sm:top-24 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 apple-glass-heavy px-5 py-2.5 rounded-full animate-materialize pointer-events-none max-w-[90vw]">
+          <span
+            className="w-2.5 h-2.5 rounded-full shrink-0"
+            style={{
+              backgroundColor:
+                activeGoalEvent.team === 'home'
+                  ? currentMatch.home.color
+                  : currentMatch.away.color,
+            }}
+          />
+          <div className="flex flex-col text-left min-w-0">
+            <span className="text-[10px] font-mono font-semibold tracking-[0.14em] text-amber-300 uppercase tabular-nums">
+              GOAL · {activeGoalEvent.minute}'
             </span>
-            <span className="text-sm font-bold text-white">
+            <span className="text-xs sm:text-sm font-semibold text-white truncate">
               {activeGoalEvent.player} (
               {activeGoalEvent.team === 'home'
                 ? currentMatch.home.code
@@ -223,8 +255,8 @@ export function App() {
       )}
 
       {/* Top Header Row: Match Selector & Camera Presets */}
-      <header className="relative w-full px-8 md:px-12 pt-4 flex items-center justify-between z-30 pointer-events-auto">
-        <div className="flex items-center gap-3">
+      <header className="relative w-full px-4 sm:px-8 md:px-12 pt-[max(0.75rem,env(safe-area-inset-top))] flex flex-wrap items-center justify-between gap-2 z-30 pointer-events-auto">
+        <div className="flex items-center min-w-0">
           <MatchSelector
             matches={matches}
             selectedMatchId={selectedMatchId}
@@ -238,7 +270,7 @@ export function App() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center">
           <CameraControls
             preset={cameraPreset}
             onPresetChange={setCameraPreset}
@@ -272,11 +304,11 @@ export function App() {
         />
       </main>
 
-      {/* Bottom Area: Controls & Timeline positioned closer to the bottom */}
-      <div className="relative z-20 w-full flex flex-col gap-1.5 pb-1 pointer-events-none">
-        <div className="w-full px-8 md:px-12 flex items-end justify-between">
-          {/* Bottom-Left: Vertical Scrubber */}
-          <div className="pointer-events-auto flex flex-col items-center">
+      {/* Bottom Area: Controls & Timeline */}
+      <div className="relative z-20 w-full flex flex-col gap-2 pb-1 pointer-events-none">
+        <div className="w-full px-4 sm:px-8 md:px-12 flex items-end justify-between gap-3">
+          {/* Bottom-Left: Vertical Scrubber (desktop/tablet) */}
+          <div className="pointer-events-auto hidden md:flex flex-col items-center">
             <VerticalScrubber
               currentMinute={currentMinute}
               maxMinute={maxMinute}
@@ -285,7 +317,7 @@ export function App() {
           </div>
 
           {/* Center Playback Controls */}
-          <div className="pointer-events-auto mx-auto pb-0.5">
+          <div className="pointer-events-auto mx-auto w-full sm:w-auto flex justify-center pb-0.5">
             <PlaybackControls
               isPlaying={isPlaying}
               onTogglePlay={handleTogglePlay}

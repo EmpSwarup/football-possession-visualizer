@@ -46,6 +46,22 @@ export function App() {
   // Calculate dynamic possession data for current minute
   const possessionData = getPossessionAtMinute(currentMatch, currentMinute, mode);
 
+  const clearGoalBanner = useCallback(() => {
+    if (goalTimeoutRef.current !== null) {
+      clearTimeout(goalTimeoutRef.current);
+      goalTimeoutRef.current = null;
+    }
+    setActiveGoalEvent(null);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (goalTimeoutRef.current !== null) {
+        clearTimeout(goalTimeoutRef.current);
+      }
+    };
+  }, []);
+
   // Trigger Goal Celebration (Confetti + Sound + Banner)
   const handleGoalEventTrigger = useCallback(
     (ev: MatchEvent) => {
@@ -179,6 +195,7 @@ export function App() {
   }, [handleTogglePlay, handleStep, isCustomModalOpen]);
 
   const handleLoadStatsBombMatch = useCallback((sbMatch: MatchData) => {
+    clearGoalBanner();
     setMatches((prev) => {
       const exists = prev.some((m) => m.id === sbMatch.id);
       return exists ? prev : [sbMatch, ...prev];
@@ -186,14 +203,15 @@ export function App() {
     setSelectedMatchId(sbMatch.id);
     setCurrentMinute(1);
     setIsPlaying(false);
-  }, []);
+  }, [clearGoalBanner]);
 
   const handleImportCustom = useCallback((customMatch: MatchData) => {
+    clearGoalBanner();
     setMatches((prev) => [customMatch, ...prev]);
     setSelectedMatchId(customMatch.id);
     setCurrentMinute(0);
     setIsPlaying(false);
-  }, []);
+  }, [clearGoalBanner]);
 
   // Export clean broadcast screenshot
   const handleExportImage = async () => {
@@ -261,6 +279,7 @@ export function App() {
             matches={matches}
             selectedMatchId={selectedMatchId}
             onSelectMatch={(id) => {
+              clearGoalBanner();
               setSelectedMatchId(id);
               setCurrentMinute(1);
               setIsPlaying(false);

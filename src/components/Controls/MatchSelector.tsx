@@ -140,17 +140,17 @@ export const MatchSelector: React.FC<MatchSelectorProps> = ({
         onClick={handleToggleOpen}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        className="flex items-center gap-2.5 bg-slate-950/80 border border-white/15 hover:border-white/30 text-white px-3.5 py-1.5 rounded-full backdrop-blur-md transition-all shadow-lg text-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-400"
+        className="apple-press apple-glass flex items-center gap-2 text-white px-3 sm:px-3.5 py-1.5 rounded-full text-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-400 max-w-[calc(100vw-2rem)]"
       >
-        <Trophy className="w-3.5 h-3.5 text-yellow-400 shrink-0" />
-        <span className="font-semibold text-white/90 truncate max-w-[150px] sm:max-w-[220px]">
+        <Trophy className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+        <span className="font-semibold text-white/95 truncate max-w-[130px] sm:max-w-[210px]">
           {currentMatch.title}
         </span>
-        <span className="text-white/50 font-mono tabular-nums text-[10px]">
-          ({currentMatch.finalScore[0]}-{currentMatch.finalScore[1]})
+        <span className="text-white/55 font-mono tabular-nums text-[11px] shrink-0">
+          {currentMatch.finalScore[0]}-{currentMatch.finalScore[1]}
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-white/60 transition-transform shrink-0 ${
+          className={`w-3.5 h-3.5 text-white/60 transition-transform duration-200 shrink-0 ${
             isOpen ? 'rotate-180' : ''
           }`}
         />
@@ -163,7 +163,7 @@ export const MatchSelector: React.FC<MatchSelectorProps> = ({
           <div
             role="dialog"
             aria-label="Select match"
-            className="absolute top-full mt-2 left-0 w-[330px] sm:w-[380px] bg-slate-950/95 border border-white/15 rounded-2xl p-2.5 shadow-2xl backdrop-blur-xl z-50 animate-fade-in flex flex-col gap-2"
+            className="apple-glass-heavy animate-materialize origin-top-left absolute top-full mt-2 left-0 w-[min(calc(100vw-2rem),380px)] rounded-2xl p-2.5 z-50 flex flex-col gap-2"
           >
             {/* Mode Tabs */}
             <div className="grid grid-cols-2 gap-1 bg-white/5 p-1 rounded-xl border border-white/10">
@@ -259,7 +259,7 @@ export const MatchSelector: React.FC<MatchSelectorProps> = ({
                 )}
 
                 {/* Match List */}
-                <div className="max-h-64 overflow-y-auto flex flex-col gap-1 pr-0.5">
+                <div className="apple-scroll max-h-60 sm:max-h-64 overflow-y-auto flex flex-col gap-1 pr-0.5">
                   {loadingComps || loadingMatches ? (
                     <div className="flex items-center justify-center gap-2 py-8 text-xs text-white/60">
                       <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />

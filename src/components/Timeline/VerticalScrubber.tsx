@@ -40,7 +40,7 @@ export const VerticalScrubber: React.FC<VerticalScrubberProps> = ({
       ref={containerRef}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
-      className="relative w-8 h-36 flex items-center justify-center cursor-pointer group py-2"
+      className="relative w-8 h-36 flex items-center justify-center cursor-pointer group py-2 touch-none"
       title={`Scrub Match Timeline (Minute ${Math.floor(currentMinute)}')`}
     >
       {/* Background Track Line */}

@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import {
@@ -34,6 +34,35 @@ export const PitchMesh: React.FC<PitchMeshProps> = ({
   const PITCH_LENGTH = 13.0;
   const PITCH_WIDTH = 8.5;
   const PITCH_DEPTH = 0.38;
+
+  // Memoize uniform objects once so re-renders never reset uTime or uPossession
+  const topUniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uPossession: { value: possessionPct / 100 },
+      uColorHome: { value: new THREE.Color(homeColor) },
+      uColorAway: { value: new THREE.Color(awayColor) },
+      uLineColor: { value: new THREE.Color('#FFFFFF') },
+      uNoiseScale: { value: 20.0 },
+      uJaggedIntensity: { value: waveIntensity },
+      uHeightScale: { value: 0.85 * waveIntensity },
+      uWaveSpeed: { value: 1.2 },
+      uStripeIntensity: { value: 1.0 },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  const sideUniforms = useMemo(
+    () => ({
+      uPossession: { value: possessionPct / 100 },
+      uColorHome: { value: new THREE.Color(homeColor) },
+      uColorAway: { value: new THREE.Color(awayColor) },
+      uPitchLength: { value: PITCH_LENGTH },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
 
   // Immediate target update when possession percentage changes
   useEffect(() => {
@@ -78,23 +107,12 @@ export const PitchMesh: React.FC<PitchMeshProps> = ({
     <group ref={meshRef} position={[0, 0, 0]}>
       {/* 3D Top Face with Volumetric Height Mesh & Shader */}
       <mesh position={[0, PITCH_DEPTH / 2 + 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[PITCH_LENGTH, PITCH_WIDTH, 256, 256]} />
+        <planeGeometry args={[PITCH_LENGTH, PITCH_WIDTH, 128, 96]} />
         <shaderMaterial
           ref={topMaterialRef}
           vertexShader={PitchVertexShader}
           fragmentShader={PitchFragmentShader}
-          uniforms={{
-            uTime: { value: 0 },
-            uPossession: { value: possessionPct / 100 },
-            uColorHome: { value: new THREE.Color(homeColor) },
-            uColorAway: { value: new THREE.Color(awayColor) },
-            uLineColor: { value: new THREE.Color('#FFFFFF') },
-            uNoiseScale: { value: 20.0 },
-            uJaggedIntensity: { value: waveIntensity },
-            uHeightScale: { value: 0.85 * waveIntensity },
-            uWaveSpeed: { value: 1.2 },
-            uStripeIntensity: { value: 1.0 },
-          }}
+          uniforms={topUniforms}
         />
       </mesh>
 
@@ -105,12 +123,7 @@ export const PitchMesh: React.FC<PitchMeshProps> = ({
           ref={sideMaterialRef}
           vertexShader={SlabSideVertexShader}
           fragmentShader={SlabSideFragmentShader}
-          uniforms={{
-            uPossession: { value: possessionPct / 100 },
-            uColorHome: { value: new THREE.Color(homeColor) },
-            uColorAway: { value: new THREE.Color(awayColor) },
-            uPitchLength: { value: PITCH_LENGTH },
-          }}
+          uniforms={sideUniforms}
         />
       </mesh>
 

@@ -96,10 +96,3 @@ export function getPossessionAtMinute(
     closestPoint,
   };
 }
-
-/**
- * Format minute string e.g. 45+2' or 90'
- */
-export function formatMinuteString(minute: number): string {
-  return `${Math.floor(minute)}'`;
-}

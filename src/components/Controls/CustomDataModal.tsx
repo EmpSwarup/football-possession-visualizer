@@ -73,25 +73,47 @@ export const CustomDataModal: React.FC<CustomDataModalProps> = ({
         throw new Error("Timeline must be an array of possession points.");
       }
 
+      // Validate and sort timeline entries by minute
+      const sortedTimeline = [...parsed.timeline].map((pt, idx) => {
+        if (!pt || typeof pt !== 'object') {
+          throw new Error(`Timeline entry #${idx + 1} must be an object.`);
+        }
+        const minute = Number(pt.minute);
+        if (typeof pt.minute !== 'number' || !Number.isFinite(minute) || minute < 0) {
+          throw new Error(`Timeline entry #${idx + 1} must have a valid non-negative 'minute'.`);
+        }
+        const rawHomePct = pt.homePossessionPct ?? 50;
+        if (typeof rawHomePct !== 'number' || !Number.isFinite(rawHomePct)) {
+          throw new Error(`Timeline entry at minute ${minute} has an invalid 'homePossessionPct'.`);
+        }
+        return {
+          ...pt,
+          minute,
+          homePossessionPct: Math.max(0, Math.min(100, rawHomePct)),
+        };
+      }).sort((a, b) => a.minute - b.minute);
+
       // Fill in gaps if sparse timeline was provided
-      const maxMinute = parsed.timeline[parsed.timeline.length - 1].minute || 90;
+      const rawMax = Math.floor(sortedTimeline[sortedTimeline.length - 1].minute);
+      const maxMinute = Math.max(1, Math.min(150, rawMax || 90));
       const fullTimeline = [];
-      let lastPoint = parsed.timeline[0];
+      let lastPoint = sortedTimeline[0];
       let tIdx = 0;
 
       for (let m = 0; m <= maxMinute; m++) {
         while (
-          tIdx < parsed.timeline.length - 1 &&
-          parsed.timeline[tIdx + 1].minute <= m
+          tIdx < sortedTimeline.length - 1 &&
+          sortedTimeline[tIdx + 1].minute <= m
         ) {
           tIdx++;
-          lastPoint = parsed.timeline[tIdx];
+          lastPoint = sortedTimeline[tIdx];
         }
+        const homePct = Math.round(lastPoint.homePossessionPct * 10) / 10;
         fullTimeline.push({
           minute: m,
-          homePossessionPct: lastPoint.homePossessionPct ?? 50,
-          awayPossessionPct: 100 - (lastPoint.homePossessionPct ?? 50),
-          period: lastPoint.period ?? (m <= 45 ? '1ST HALF' : m === 45 ? 'HT' : '2ND HALF'),
+          homePossessionPct: homePct,
+          awayPossessionPct: Math.round((100 - homePct) * 10) / 10,
+          period: lastPoint.period ?? (m < 45 ? '1ST HALF' : m === 45 ? 'HT' : '2ND HALF'),
           score: lastPoint.score ?? [0, 0],
         });
       }

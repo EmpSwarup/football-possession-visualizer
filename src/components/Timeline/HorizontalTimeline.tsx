@@ -71,7 +71,7 @@ export const HorizontalTimeline: React.FC<HorizontalTimelineProps> = ({
         ref={barRef}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
-        className="relative h-5 flex items-center cursor-pointer group"
+        className="relative h-7 sm:h-6 flex items-center cursor-pointer group touch-none"
       >
         {/* Background Track */}
         <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden relative backdrop-blur-xs">
@@ -142,10 +142,15 @@ export const HorizontalTimeline: React.FC<HorizontalTimelineProps> = ({
       </div>
 
       {/* Time Labels / Ticks */}
-      <div className="w-full flex justify-between text-[10px] font-mono text-white/40 px-1 pointer-events-none">
+      <div className="w-full flex justify-between text-[10px] font-mono tabular-nums text-white/45 px-1 pointer-events-none">
         {ticks.map((t) => (
-          <span key={t} className={t === 45 || t === 90 ? 'text-white/70 font-bold' : ''}>
-            {t === 45 ? 'HT (45\')' : t === 90 ? 'FT (90\')' : `${t}'`}
+          <span
+            key={t}
+            className={`${t === 45 || t === 90 ? 'text-white/75 font-semibold' : ''} ${
+              t === 15 || t === 30 || t === 60 || t === 75 || t === 105 ? 'hidden sm:inline' : ''
+            }`}
+          >
+            {t === 45 ? 'HT' : t === 90 ? '90\'' : `${t}'`}
           </span>
         ))}
       </div>

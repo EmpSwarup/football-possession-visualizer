@@ -4,6 +4,8 @@ import confetti from 'canvas-confetti';
  * Triggers full-screen celebratory confetti with team colors for a goal
  */
 export function triggerGoalCelebration(teamColor: string, secondaryColor?: string) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
   const colors = [teamColor, secondaryColor || '#ffffff', '#ffd700', '#00e5ff', '#ff3366'];
 
   // Left & Right Cannons blast

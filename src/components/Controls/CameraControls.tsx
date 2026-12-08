@@ -23,28 +23,35 @@ export const CameraControls: React.FC<CameraControlsProps> = ({
   ];
 
   return (
-    <div className="flex items-center gap-1.5 bg-slate-950/80 border border-white/10 p-1 rounded-full backdrop-blur-md">
+    <div
+      role="group"
+      aria-label="Camera presets"
+      className="flex items-center gap-1 apple-glass p-1 rounded-full max-w-full"
+    >
       {options.map((opt) => (
         <button
           key={opt.id}
           onClick={() => onPresetChange(opt.id)}
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans transition-all cursor-pointer ${
+          aria-pressed={preset === opt.id}
+          title={opt.label}
+          className={`apple-press flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-full text-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-400 ${
             preset === opt.id
-              ? 'bg-white text-black font-semibold shadow-xs'
-              : 'text-white/60 hover:text-white hover:bg-white/5'
+              ? 'bg-white text-slate-950 font-semibold shadow-sm'
+              : 'text-white/65 hover:text-white hover:bg-white/10'
           }`}
         >
           {opt.icon}
-          <span className="hidden sm:inline">{opt.label}</span>
+          <span className="hidden lg:inline">{opt.label}</span>
         </button>
       ))}
 
       <button
         onClick={onToggleParallax}
-        className={`px-2.5 py-1 text-[11px] font-mono rounded-full border transition-all cursor-pointer ${
+        aria-pressed={parallax}
+        className={`apple-press hidden md:inline-flex items-center px-2.5 py-1 text-[11px] font-mono rounded-full border cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-400 ${
           parallax
-            ? 'border-cyan-400/40 text-cyan-300 bg-cyan-950/40'
-            : 'border-white/10 text-white/40 hover:text-white'
+            ? 'border-cyan-400/40 text-cyan-200 bg-cyan-500/15'
+            : 'border-white/15 text-white/55 hover:text-white hover:bg-white/10'
         }`}
         title="Toggle Mouse Parallax"
       >

@@ -38,99 +38,112 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
   const speeds = [0.5, 1, 2, 5, 10];
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3 md:gap-6 bg-slate-950/70 border border-white/10 px-5 py-2.5 rounded-full backdrop-blur-md shadow-2xl z-20">
-      {/* Reset to Start */}
-      <button
-        onClick={onReset}
-        className="p-1.5 text-white/60 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
-        title="Reset to 0'"
-      >
-        <RotateCcw className="w-4 h-4" />
-      </button>
-
-      {/* Step Backward 1 min */}
-      <button
-        onClick={() => onStep(-1)}
-        className="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
-        title="Previous Minute"
-      >
-        <SkipBack className="w-4 h-4" />
-      </button>
-
-      {/* Play / Pause Primary Button */}
-      <button
-        onClick={onTogglePlay}
-        className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.7)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
-        title={isPlaying ? 'Pause' : 'Play Match Animation'}
-      >
-        {isPlaying ? (
-          <Pause className="w-5 h-5 fill-black" />
-        ) : (
-          <Play className="w-5 h-5 fill-black ml-0.5" />
-        )}
-      </button>
-
-      {/* Step Forward 1 min */}
-      <button
-        onClick={() => onStep(1)}
-        className="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
-        title="Next Minute"
-      >
-        <SkipForward className="w-4 h-4" />
-      </button>
-
-      {/* Vertical Divider */}
-      <div className="w-[1px] h-5 bg-white/15" />
-
-      {/* Playback Speed Selector */}
-      <div className="flex items-center gap-1 bg-white/5 rounded-full p-0.5 border border-white/5">
-        {speeds.map((s) => (
-          <button
-            key={s}
-            onClick={() => onSpeedChange(s)}
-            className={`px-2 py-0.5 text-xs font-mono rounded-full transition-all cursor-pointer ${
-              playbackSpeed === s
-                ? 'bg-white text-black font-bold shadow-xs'
-                : 'text-white/60 hover:text-white'
-            }`}
-          >
-            {s}x
-          </button>
-        ))}
-      </div>
-
-      {/* Vertical Divider */}
-      <div className="w-[1px] h-5 bg-white/15" />
-
-      {/* Mode Selector (Cumulative vs Rolling vs Full Match) */}
-      <div className="flex items-center gap-1.5">
-        <Layers className="w-3.5 h-3.5 text-white/40" />
-        <select
-          value={mode}
-          onChange={(e) => onModeChange(e.target.value as PossessionMode)}
-          className="bg-slate-900 border border-white/15 text-white text-xs rounded-lg px-2.5 py-1 font-sans focus:outline-none focus:border-white/40 cursor-pointer"
+    <div className="apple-glass rounded-2xl md:rounded-full px-3.5 py-2.5 md:px-5 md:py-2 flex flex-col md:flex-row items-center justify-center gap-2.5 md:gap-4 w-full max-w-md md:max-w-none md:w-auto z-20">
+      {/* Row 1 (Mobile) / Left Group (Desktop): Transport */}
+      <div className="flex items-center justify-center gap-2.5 sm:gap-3">
+        <button
+          onClick={onReset}
+          aria-label="Reset to kickoff"
+          className="apple-press p-2 text-white/65 hover:text-white hover:bg-white/10 rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-400"
+          title="Reset to 0'"
         >
-          <option value="cumulative">Timeline Scrub (Cumulative)</option>
-          <option value="rolling5">Rolling 5-Min Window</option>
-          <option value="rolling15">Rolling 15-Min Window</option>
-          <option value="fullMatch">Full Match Aggregate</option>
-        </select>
+          <RotateCcw className="w-4 h-4" />
+        </button>
+
+        <button
+          onClick={() => onStep(-1)}
+          aria-label="Previous minute"
+          className="apple-press p-2 text-white/75 hover:text-white hover:bg-white/10 rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-400"
+          title="Previous Minute (Left Arrow)"
+        >
+          <SkipBack className="w-4 h-4" />
+        </button>
+
+        <button
+          onClick={onTogglePlay}
+          aria-label={isPlaying ? 'Pause match' : 'Play match'}
+          className="apple-press w-10 h-10 rounded-full bg-white text-slate-950 flex items-center justify-center shadow-[0_6px_20px_rgba(255,255,255,0.28)] hover:bg-white/95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+          title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
+        >
+          {isPlaying ? (
+            <Pause className="w-4.5 h-4.5 fill-slate-950" />
+          ) : (
+            <Play className="w-4.5 h-4.5 fill-slate-950 ml-0.5" />
+          )}
+        </button>
+
+        <button
+          onClick={() => onStep(1)}
+          aria-label="Next minute"
+          className="apple-press p-2 text-white/75 hover:text-white hover:bg-white/10 rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-400"
+          title="Next Minute (Right Arrow)"
+        >
+          <SkipForward className="w-4 h-4" />
+        </button>
       </div>
 
-      {/* Wave / Jagged Edge Slider Popup / Control */}
-      <div className="hidden lg:flex items-center gap-2 pl-2 text-xs text-white/60">
-        <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-        <span className="text-[11px] font-mono">Organic Edge:</span>
-        <input
-          type="range"
-          min="0"
-          max="2"
-          step="0.1"
-          value={waveIntensity}
-          onChange={(e) => onWaveIntensityChange(parseFloat(e.target.value))}
-          className="w-16 accent-white cursor-pointer h-1 bg-white/20 rounded-lg"
-          title="Adjust organic/jagged edge intensity"
-        />
+      {/* Desktop Divider */}
+      <div className="hidden md:block w-[1px] h-5 bg-white/15" />
+
+      {/* Row 2 (Mobile) / Right Group (Desktop): Speed & Mode */}
+      <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full md:w-auto">
+        {/* Speed Selector */}
+        <div
+          role="group"
+          aria-label="Playback speed"
+          className="flex items-center gap-0.5 bg-white/5 rounded-full p-0.5 border border-white/10"
+        >
+          {speeds.map((s) => (
+            <button
+              key={s}
+              onClick={() => onSpeedChange(s)}
+              aria-pressed={playbackSpeed === s}
+              className={`apple-press px-2 py-1 text-[11px] font-mono tabular-nums rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-400 ${
+                playbackSpeed === s
+                  ? 'bg-white text-slate-950 font-semibold shadow-xs'
+                  : 'text-white/65 hover:text-white'
+              }`}
+            >
+              {s}x
+            </button>
+          ))}
+        </div>
+
+        {/* Desktop Divider */}
+        <div className="hidden md:block w-[1px] h-5 bg-white/15" />
+
+        {/* Mode Selector */}
+        <div className="flex items-center gap-1.5">
+          <Layers className="w-3.5 h-3.5 text-white/45 shrink-0" />
+          <select
+            aria-label="Possession calculation mode"
+            value={mode}
+            onChange={(e) => onModeChange(e.target.value as PossessionMode)}
+            className="bg-white/10 border border-white/15 text-white text-xs rounded-full px-3 py-1.5 md:py-1 font-sans focus:outline-none focus:border-cyan-400 cursor-pointer"
+          >
+            <option value="cumulative" className="bg-slate-950">Timeline Scrub</option>
+            <option value="rolling5" className="bg-slate-950">Rolling 5m</option>
+            <option value="rolling15" className="bg-slate-950">Rolling 15m</option>
+            <option value="fullMatch" className="bg-slate-950">Full Match</option>
+          </select>
+        </div>
+
+        {/* Wave Intensity (Desktop) */}
+        <div className="hidden xl:flex items-center gap-2 pl-1 text-xs text-white/65">
+          <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
+          <span className="text-[11px] font-medium">Wave</span>
+          <input
+            type="range"
+            aria-label="Wave edge intensity"
+            min="0"
+            max="2"
+            step="0.1"
+            value={waveIntensity}
+            onChange={(e) => onWaveIntensityChange(parseFloat(e.target.value))}
+            className="w-16 accent-white cursor-pointer h-1 bg-white/20 rounded-full"
+            title="Adjust wave edge intensity"
+          />
+        </div>
       </div>
     </div>
   );

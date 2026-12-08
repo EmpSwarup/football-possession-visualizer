@@ -89,6 +89,7 @@ export const PitchCanvas: React.FC<PitchCanvasProps> = ({
       <Canvas
         gl={{
           antialias: true,
+          preserveDrawingBuffer: true,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.15,

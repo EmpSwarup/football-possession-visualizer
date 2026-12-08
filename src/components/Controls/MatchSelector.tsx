@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import type { MatchData } from '../../types/match';
 import {
   fetchCompetitions,
@@ -48,6 +48,7 @@ export const MatchSelector: React.FC<MatchSelectorProps> = ({
   const [loadingMatches, setLoadingMatches] = useState(false);
   const [loadingMatchId, setLoadingMatchId] = useState<number | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const requestIdRef = useRef(0);
 
   const currentMatch = matches.find((m) => m.id === selectedMatchId) || matches[0];
 
@@ -68,16 +69,21 @@ export const MatchSelector: React.FC<MatchSelectorProps> = ({
     const seasonId = Number(seasonIdStr);
     if (!Number.isFinite(compId) || !Number.isFinite(seasonId)) return;
 
+    const reqId = ++requestIdRef.current;
     setLoadingMatches(true);
     setErrorMsg(null);
     try {
       const list = await fetchCompetitionMatches(compId, seasonId);
+      if (reqId !== requestIdRef.current) return;
       setSbMatches(list);
     } catch (err) {
+      if (reqId !== requestIdRef.current) return;
       setErrorMsg(err instanceof Error ? err.message : 'Could not load matches.');
       setSbMatches([]);
     } finally {
-      setLoadingMatches(false);
+      if (reqId === requestIdRef.current) {
+        setLoadingMatches(false);
+      }
     }
   };
 
